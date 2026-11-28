@@ -38,12 +38,17 @@ setup.
 
 ## Installation
 
-**Prerequisites**: [Docker](https://docs.docker.com/get-docker/),
-[VS Code](https://code.visualstudio.com/), and the
-[Dev Containers extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers),
-or the [devcontainer CLI](https://github.com/devcontainers/cli)
-(`npm i -g @devcontainers/cli`) instead of VS Code. You need no Python and no
-uv on the host.
+**Prerequisites**: [Docker](https://docs.docker.com/get-docker/) with
+Compose, which Docker Desktop includes. Then pick one of three ways to start
+the container:
+
+- [VS Code](https://code.visualstudio.com/) with the
+  [Dev Containers extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers)
+- the [devcontainer CLI](https://github.com/devcontainers/cli)
+  (`npm i -g @devcontainers/cli`, which needs Node.js)
+- Docker Compose on its own
+
+You need no Python and no uv on the host.
 
 First, set up `.devcontainer/.env`. It holds your git identity and your API
 keys. The file is gitignored, so it stays on your machine.
@@ -91,11 +96,22 @@ Open the folder in VS Code, then click **"Reopen in Container"**, or open the
 Command Palette (`Cmd/Ctrl+Shift+P`) and run
 **"Dev Containers: Reopen in Container"**.
 
-Each time the container starts, it starts the LiteLLM proxy, syncs the
-environment (`uv sync`) and installs the pre-commit hooks. You don't need to
-run any of these yourself.
+### Option 2: devcontainer CLI
 
-### Option 2: Docker Compose
+```bash
+# Build and start the container
+devcontainer up --workspace-folder .
+
+# Open a shell inside it
+devcontainer exec --workspace-folder . bash
+
+# Stop the container
+docker compose -f .devcontainer/compose.yaml down
+```
+
+The CLI has no command to stop a container, so use Compose for that.
+
+### Option 3: Docker Compose
 
 ```bash
 # Build and start the container
@@ -108,19 +124,33 @@ docker compose -f .devcontainer/compose.yaml exec app bash
 docker compose -f .devcontainer/compose.yaml down
 ```
 
-`entrypoint.sh` does the same work on every start. `devcontainer.json` is a
-thin wrapper over this same compose file. It adds editor settings and stops VS
-Code from forwarding the proxy port. It does no setup of its own, so the two
-ways in can't drift apart.
+### Notes for every option
+
+Each option builds and runs the same compose service. Every time the
+container starts, `entrypoint.sh` starts the LiteLLM proxy, syncs the
+environment (`uv sync`) and installs the pre-commit hooks. You don't need to
+run any of these yourself. `devcontainer.json`, which VS Code and the CLI
+read, is a thin wrapper over this same compose file. It adds editor settings
+and stops VS Code from forwarding the proxy port. It does no setup of its
+own, so the options can't drift apart.
+
+**Pick one option and stay with it.** `devcontainer exec` finds its
+container by labels that a plain `docker compose up` doesn't add, so it
+can't reach a container that Compose started.
 
 **A change to `.env` needs a new container, not a restart.** A restart keeps
-the old values. Recreate it with
-`docker compose -f .devcontainer/compose.yaml up -d --force-recreate`, or
-`devcontainer up --workspace-folder . --remove-existing-container`.
+the old values. Recreate it the way you started it:
 
-Either way, **commit from inside the container**. The git hooks call `uv run`,
-so they need the container's tools. A VS Code terminal is already a shell
-inside the container.
+- VS Code: run **"Dev Containers: Rebuild Container"**
+- devcontainer CLI:
+  `devcontainer up --workspace-folder . --remove-existing-container`
+- Docker Compose:
+  `docker compose -f .devcontainer/compose.yaml up -d --force-recreate`
+
+**Commit from inside the container.** The git hooks call `uv run`, so they
+need the container's tools. In VS Code the terminal is already a shell in the
+container. With the other two options, use the shell from the `exec` command
+above.
 
 ## Quick start
 
@@ -130,10 +160,15 @@ Once the container is running, start OpenCode from a shell inside it:
 opencode
 ```
 
-From the host, with the devcontainer CLI:
+In VS Code, run it in the VS Code terminal. From the host, use the tool
+that started the container:
 
 ```bash
+# devcontainer CLI
 devcontainer exec --workspace-folder . opencode
+
+# Docker Compose
+docker compose -f .devcontainer/compose.yaml exec app opencode
 ```
 
 Inside OpenCode, `/models` switches between `deepseek-v4-pro`, `claude-opus`,

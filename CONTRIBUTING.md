@@ -3,7 +3,7 @@
 ## Setup
 
 [README.md](README.md) has the prerequisites, what goes in
-`.devcontainer/.env` (your git identity and API keys), and both ways to start
+`.devcontainer/.env` (your git identity and API keys), and each way to start
 the container. Do that first. Everything below assumes you are inside it.
 
 ### Why everything runs in the container
