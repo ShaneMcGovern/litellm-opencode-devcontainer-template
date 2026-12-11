@@ -5,7 +5,7 @@ FROM ghcr.io/astral-sh/uv:0.13.10@sha256:a3ea1357342c1a4bf9a0c53a3deb1b55379aefa
 
 # Docker republishes the tag, so the digest pins the exact image. It is the
 # multi-arch index digest, so amd64 and arm64 both work.
-FROM python:3.13.17-slim-trixie@sha256:d98cc29d3266e535dd9da1099688d9cb3ca4753813571e071763d17725460962
+FROM python:3.13.18-slim-trixie@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
 
 # The nodejs.org Node build needs libatomic1. Debian's gh (2.46.0) is old but
 # enough for auth, repo and pr. There are no version pins. An exact pin
